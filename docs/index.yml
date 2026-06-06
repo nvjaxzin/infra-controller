@@ -54,6 +54,8 @@ navigation:
               path: getting-started/installation-options/reference-install.md
             - page: Day 0 IP and Network Configuration
               path: getting-started/installation-options/day0-ip-network-config.md
+            - page: Day 0 Machine Identity
+              path: getting-started/installation-options/day0-machine-identity.md
           slug: installation-options
 
     - section: Architecture
@@ -116,6 +118,8 @@ navigation:
           path: configuration/tenant_management.md
         - page: Organization & Permissions
           path: configuration/org-permissions.md
+        - page: Machine Identity
+          path: configuration/machine_identity.md
 
     - section: Operations (Day 2)
       contents:
@@ -135,6 +139,12 @@ navigation:
           path: manuals/networking/network_security_groups.md
         - page: InfiniBand Partitioning
           path: manuals/networking/infiniband_partitioning.md
+        - page: Machine Identity KEK Rotation
+          path: manuals/machine_identity_kek_rotation.md
+        - page: Machine Identity Verification
+          path: manuals/machine_identity_verification.md
+        - page: Machine Identity Signing Key Rotation
+          path: manuals/machine_identity_signing_key_rotation.md
         - page: NVLink Partitioning
           path: manuals/nvlink_partitioning.md
         - page: Rack-Level Administration (RLA)
