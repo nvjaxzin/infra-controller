@@ -275,14 +275,15 @@ func TestNewAPITask_Report(t *testing.T) {
 	})
 }
 
-func TestBuildAPITaskOptions(t *testing.T) {
+func TestAPIGetTasksRequest_TaskOptions(t *testing.T) {
 	t.Run("default request yields no options", func(t *testing.T) {
-		opts := BuildAPITaskOptions(APIGetTasksRequest{SiteID: "s"})
-		assert.Empty(t, opts)
+		req := APIGetTasksRequest{SiteID: "s"}
+		assert.Empty(t, req.TaskOptions())
 	})
 
 	t.Run("includeReport=true yields WithReport()", func(t *testing.T) {
-		opts := BuildAPITaskOptions(APIGetTasksRequest{SiteID: "s", IncludeReport: true})
+		req := APIGetTasksRequest{SiteID: "s", IncludeReport: true}
+		opts := req.TaskOptions()
 		require.Len(t, opts, 1)
 
 		// The option must decode Task.report when the proto report is non-empty.

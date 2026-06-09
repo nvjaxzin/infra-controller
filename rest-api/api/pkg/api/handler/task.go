@@ -529,7 +529,7 @@ func (h GetRackTasksHandler) Handle(c echo.Context) error {
 		return cutil.NewAPIErrorResponse(c, code, fmt.Sprintf("Failed to execute workflow to retrieve all Rack Tasks: %s", unwrapErr), nil)
 	}
 
-	taskOpts := model.BuildAPITaskOptions(apiRequest)
+	taskOpts := apiRequest.TaskOptions()
 	apiTasks := make([]*model.APITask, 0, len(flowResponse.GetTasks()))
 	for _, t := range flowResponse.GetTasks() {
 		apiTasks = append(apiTasks, model.NewAPITask(t, taskOpts...))
@@ -715,7 +715,7 @@ func (h GetTrayTasksHandler) Handle(c echo.Context) error {
 		return cutil.NewAPIErrorResponse(c, code, fmt.Sprintf("Failed to execute workflow to retrieve all Tray Tasks: %s", unwrapErr), nil)
 	}
 
-	taskOpts := model.BuildAPITaskOptions(apiRequest)
+	taskOpts := apiRequest.TaskOptions()
 	apiTasks := make([]*model.APITask, 0, len(flowResponse.GetTasks()))
 	for _, t := range flowResponse.GetTasks() {
 		apiTasks = append(apiTasks, model.NewAPITask(t, taskOpts...))
