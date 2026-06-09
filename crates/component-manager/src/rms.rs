@@ -23,15 +23,16 @@ use librms::protos::rack_manager as rms;
 use librms::{RackManagerError, RmsApi};
 use mac_address::MacAddress;
 use model::component_manager::{
-    FirmwareState, NvSwitchComponent, PowerAction, PowerShelfComponent,
+    ConfigureSwitchCertificateState, FirmwareState, NvSwitchComponent, PowerAction,
+    PowerShelfComponent,
 };
 use sqlx::PgPool;
 use tracing::instrument;
 
 use crate::error::ComponentManagerError;
 use crate::nv_switch_manager::{
-    NvSwitchManager, SwitchComponentResult, SwitchEndpoint, SwitchFirmwareUpdateStatus,
-    SwitchSlotAndTrayResult,
+    ConfigureSwitchCertificateJobStatus, NvSwitchManager, SwitchComponentResult, SwitchEndpoint,
+    SwitchFirmwareUpdateStatus, SwitchSlotAndTrayResult,
 };
 use crate::power_shelf_manager::{
     PowerShelfComponentResult, PowerShelfEndpoint, PowerShelfFirmwareUpdateStatus,
@@ -1390,6 +1391,66 @@ impl NvSwitchManager for RmsBackend {
 
         Ok(results)
     }
+
+    #[instrument(skip(self, cert_name), fields(backend = "rms"))]
+    async fn configure_switch_certificate(
+        &self,
+        endpoint: &SwitchEndpoint,
+        cert_name: &str,
+    ) -> Result<String, ComponentManagerError> {
+        let ids = resolve_switch_identities(&self.db, std::slice::from_ref(&endpoint.bmc_mac)).await?;
+        let Some(identity) = ids.get(&endpoint.bmc_mac) else {
+            return Err(ComponentManagerError::Internal(
+                "could not resolve RMS identity from database".into(),
+            ));
+        };
+
+        let device = build_switch_node_info(endpoint, identity);
+        rms_configure_switch_certificate(
+            self.client.as_ref(),
+            device,
+            cert_name,
+        )
+        .await
+    }
+
+    #[instrument(skip(self), fields(backend = "rms", job_id))]
+    async fn get_configure_switch_certificate_job_status(
+        &self,
+        job_id: &str,
+    ) -> Result<ConfigureSwitchCertificateJobStatus, ComponentManagerError> {
+        rms_get_configure_switch_certificate_job_status(self.client.as_ref(), job_id).await
+    }
+}
+
+async fn rms_configure_switch_certificate(
+    client: &dyn RmsApi,
+    device: rms::NewNodeInfo,
+    cert_name: &str,
+) -> Result<String, ComponentManagerError> {
+    // TODO: replace with `client.configure_switch_certificate(...)` when available in librms.
+    let _ = (client, device, cert_name);
+    tracing::warn!(
+        cert_name,
+        "RMS configure_switch_certificate is not yet implemented; returning stub job id"
+    );
+    Ok("stub-switch-cert-job".to_string())
+}
+
+async fn rms_get_configure_switch_certificate_job_status(
+    client: &dyn RmsApi,
+    job_id: &str,
+) -> Result<ConfigureSwitchCertificateJobStatus, ComponentManagerError> {
+    // TODO: replace with `client.get_configure_switch_certificate_job_status(...)` when available in librms.
+    let _ = client;
+    tracing::debug!(
+        job_id,
+        "RMS get_configure_switch_certificate_job_status is not yet implemented; returning stub completion"
+    );
+    Ok(ConfigureSwitchCertificateJobStatus {
+        state: ConfigureSwitchCertificateState::Completed,
+        error: None,
+    })
 }
 
 #[cfg(test)]

@@ -6,7 +6,9 @@ use std::net::IpAddr;
 
 use forge_secrets::credentials::Credentials;
 use mac_address::MacAddress;
-use model::component_manager::{FirmwareState, NvSwitchComponent, PowerAction};
+use model::component_manager::{
+    ConfigureSwitchCertificateState, FirmwareState, NvSwitchComponent, PowerAction,
+};
 
 use crate::error::ComponentManagerError;
 use crate::types::FirmwareUpdateOptions;
@@ -43,6 +45,12 @@ pub struct SwitchSlotAndTrayResult {
     pub bmc_mac: MacAddress,
     pub slot_number: Option<i32>,
     pub tray_index: Option<i32>,
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConfigureSwitchCertificateJobStatus {
+    pub state: ConfigureSwitchCertificateState,
     pub error: Option<String>,
 }
 
@@ -85,4 +93,15 @@ pub trait NvSwitchManager: Send + Sync + Debug + 'static {
         &self,
         endpoints: &[SwitchEndpoint],
     ) -> Result<Vec<SwitchSlotAndTrayResult>, ComponentManagerError>;
+
+    async fn configure_switch_certificate(
+        &self,
+        endpoint: &SwitchEndpoint,
+        cert_name: &str,
+    ) -> Result<String, ComponentManagerError>;
+
+    async fn get_configure_switch_certificate_job_status(
+        &self,
+        job_id: &str,
+    ) -> Result<ConfigureSwitchCertificateJobStatus, ComponentManagerError>;
 }
