@@ -102,6 +102,8 @@ pub fn instance_status_from_config_and_observation(
         // If observations.network.instance_config_version was None, then "ignore"
     }
 
+    let used_dpu_ids = network_config.value.get_used_dpus(&dpu_id_to_device_map);
+
     let network =
         model::instance::status::network::InstanceNetworkStatus::from_config_and_observations(
             dpu_id_to_device_map.clone(),
@@ -117,7 +119,7 @@ pub fn instance_status_from_config_and_observation(
 
     let extension_services =
         model::instance::status::extension_service::InstanceExtensionServicesStatus::from_config_and_observations(
-            &dpu_id_to_device_map,
+            &used_dpu_ids,
             extension_services_config,
             &observations.extension_services,
         );

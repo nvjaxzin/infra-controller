@@ -240,6 +240,54 @@ impl InstanceNetworkConfig {
         }
     }
 
+    /// Returns the DPU machine IDs used by the instance network configuration.
+    pub fn get_used_dpus(
+        &self,
+        device_to_id_map: &HashMap<String, Vec<MachineId>>,
+    ) -> Vec<MachineId> {
+        let device_locators: Vec<DeviceLocator> = self
+            .interfaces
+            .iter()
+            .filter_map(|i| i.device_locator.clone())
+            .collect();
+
+        let legacy_physical_interface_count = self
+            .interfaces
+            .iter()
+            .filter(|iface| {
+                iface.function_id == InterfaceFunctionId::Physical {}
+                    && iface.device_locator.is_none()
+            })
+            .count();
+
+        let use_primary_dpu_only = legacy_physical_interface_count > 0
+            || device_locators.is_empty()
+            || device_to_id_map.is_empty();
+
+        if use_primary_dpu_only {
+            return device_to_id_map
+                .values()
+                .find_map(|ids| ids.first().copied())
+                .into_iter()
+                .collect();
+        }
+
+        let mut used_dpus = Vec::new();
+        for iface in &self.interfaces {
+            let Some(device_locator) = iface.device_locator.as_ref() else {
+                continue;
+            };
+            if let Some(dpu_ids) = device_to_id_map.get(&device_locator.device)
+                && let Some(dpu_id) = dpu_ids.get(device_locator.device_instance)
+                && !used_dpus.contains(dpu_id)
+            {
+                used_dpus.push(*dpu_id);
+            }
+        }
+
+        used_dpus
+    }
+
     /// Validates the network configuration.
     ///
     /// Note: this is also called on POST-resolution configs (i.e. after
